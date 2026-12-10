@@ -1,6 +1,26 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLocation,
+} from "react-router";
+import "./styles/application-background.css";
+
+function ApplicationBackground() {
+  return (
+    <div className="application-background" aria-hidden="true">
+      <div className="application-background__side application-background__side--left" />
+      <div className="application-background__side application-background__side--right" />
+    </div>
+  );
+}
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isBroadcastMode = pathname.split("/").some((part) => part === "broadcast");
+
   return (
     <html lang="en">
       <head>
@@ -15,7 +35,10 @@ export default function App() {
         <Links />
       </head>
       <body>
-        <Outlet />
+        {!isBroadcastMode ? <ApplicationBackground /> : null}
+        <div className={isBroadcastMode ? undefined : "application-surface"}>
+          <Outlet />
+        </div>
         <ScrollRestoration />
         <Scripts />
       </body>
