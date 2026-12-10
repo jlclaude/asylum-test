@@ -1,5 +1,13 @@
 :root {
-  --application-side-art-width: clamp(200px, 18vw, 380px);
+  --application-artwork-gap: 20px;
+  --application-side-art-width: clamp(
+    100px,
+    calc((100vw - 1240px) / 2),
+    380px
+  );
+  --application-content-gutter: calc(
+    var(--application-side-art-width) + var(--application-artwork-gap)
+  );
 }
 
 html,
@@ -20,7 +28,7 @@ body {
 
 .application-background::before {
   position: absolute;
-  inset: 0 var(--application-side-art-width);
+  inset: 0 var(--application-content-gutter);
   background: #0d0d0f;
   content: "";
 }
@@ -29,19 +37,22 @@ body {
   position: absolute;
   top: 0;
   bottom: 0;
+  box-sizing: border-box;
   width: var(--application-side-art-width);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
   background-color: #09090b;
-  background-image: url("/images/asylum-iron-crest.png");
-  background-repeat: repeat-y;
-  background-position: top center;
-  background-size: 100% auto;
   pointer-events: none;
 }
 
-.application-background__side::after {
-  position: absolute;
-  inset: 0;
-  content: "";
+.application-background__side img {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  user-select: none;
   pointer-events: none;
 }
 
@@ -49,55 +60,32 @@ body {
   left: 0;
 }
 
-.application-background__side--left::after {
-  background: linear-gradient(to right, transparent 48%, rgba(11, 11, 13, 0.94));
+.application-background__side--left {
+  border-right: 2px solid rgba(113, 25, 37, 0.72);
 }
 
 .application-background__side--right {
   right: 0;
 }
 
-.application-background__side--right::after {
-  background: linear-gradient(to left, transparent 48%, rgba(11, 11, 13, 0.94));
+.application-background__side--right {
+  border-left: 2px solid rgba(113, 25, 37, 0.72);
 }
 
 .application-surface {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   min-height: 100vh;
+  padding-inline: var(--application-content-gutter);
 }
 
-/* Route pages keep their existing dark design, while allowing the fixed side art
-   to remain visible behind the shared application surface. */
-.application-surface > main,
-.application-surface > div > main,
-.application-surface .control-page {
-  background-color: transparent !important;
-  background-image: linear-gradient(
-    to right,
-    transparent var(--application-side-art-width),
-    rgba(13, 13, 15, 0.98) var(--application-side-art-width),
-    rgba(13, 13, 15, 0.98) calc(100% - var(--application-side-art-width)),
-    transparent calc(100% - var(--application-side-art-width))
-  ) !important;
-}
-
-@media (max-width: 1440px) {
-  :root {
-    --application-side-art-width: clamp(150px, 16vw, 230px);
-  }
-}
-
-@media (max-width: 1000px) {
-  :root {
-    --application-side-art-width: clamp(100px, 14vw, 150px);
-  }
-}
-
-@media (max-width: 680px) {
+@media (max-width: 1279px) {
   :root {
     --application-side-art-width: 0px;
+    --application-artwork-gap: 0px;
   }
 
   .application-background__side {

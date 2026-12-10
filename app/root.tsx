@@ -9,10 +9,23 @@ import {
 import "./styles/application-background.css";
 
 function ApplicationBackground() {
+  const artworkTiles = Array.from({ length: 24 }, (_, index) => (
+    <img
+      alt=""
+      draggable={false}
+      key={index}
+      src="/images/asylum-iron-crest.png"
+    />
+  ));
+
   return (
     <div className="application-background" aria-hidden="true">
-      <div className="application-background__side application-background__side--left" />
-      <div className="application-background__side application-background__side--right" />
+      <div className="application-background__side application-background__side--left">
+        {artworkTiles}
+      </div>
+      <div className="application-background__side application-background__side--right">
+        {artworkTiles}
+      </div>
     </div>
   );
 }
