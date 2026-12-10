@@ -51,34 +51,51 @@ function formatDate(value: string) {
 
 const NEW_CLAIM_HIGHLIGHT_DURATION_MS = 3_000;
 const REVALIDATION_FAILURE_WARNING_THRESHOLD = 3;
+const GAME_DETAILS_SESSION_KEY = "asylum:game-details-open";
 
 const styles = `
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   .control-page { min-height:100%; padding:28px; color:#f5f5f5; background:radial-gradient(circle at top right,rgba(155,22,34,.18),transparent 35%),linear-gradient(145deg,#0d0d0f 0%,#171719 52%,#101012 100%); font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
   .control-shell { width:min(1220px,100%); margin:0 auto; }
-  .control-back { margin-bottom:22px; padding:0; border:0; color:#9a9ba1; background:transparent; cursor:pointer; font:inherit; font-size:14px; font-weight:750; }
-  .control-header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:22px; }
-  .control-eyebrow { margin:0 0 8px; color:#e44e5e; font-size:12px; font-weight:850; letter-spacing:.15em; text-transform:uppercase; }
-  .control-header h1 { margin:0; font-size:clamp(30px,5vw,46px); line-height:1.08; }
-  .control-description { max-width:720px; margin:13px 0 0; color:#999aa0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+  .control-back { margin-bottom:14px; padding:0; border:0; color:#9a9ba1; background:transparent; cursor:pointer; font:inherit; font-size:13px; font-weight:750; }
+  .control-header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:12px; }
+  .control-eyebrow { margin:0 0 5px; color:#e44e5e; font-size:11px; font-weight:850; letter-spacing:.15em; text-transform:uppercase; }
+  .control-raffle-code { display:block; margin-bottom:3px; color:#b9b9be; font-size:13px; letter-spacing:.04em; }
+  .control-header h1 { margin:0; font-size:clamp(27px,4vw,39px); line-height:1.08; }
   .control-status { flex:0 0 auto; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:850; letter-spacing:.06em; }
   .control-status-open { border:1px solid #305c40; color:#97e3b0; background:rgba(29,92,51,.25); }
   .control-status-closed { border:1px solid #66562c; color:#e5cc82; background:rgba(105,82,20,.22); }
   .control-status-ready { border:1px solid #5d3b68; color:#dcb4ea; background:rgba(81,40,95,.25); }
   .control-status-in_progress { border:1px solid #6b3540; color:#f5a3ad; background:rgba(108,36,49,.28); }
   .control-status-completed { border:1px solid #45464c; color:#b7b8bd; background:rgba(69,70,76,.22); }
-  .control-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
-  .control-stat,.control-card { border:1px solid #2b2b2f; border-radius:15px; background:rgba(28,28,31,.94); box-shadow:0 15px 42px rgba(0,0,0,.18); }
-  .control-stat { padding:18px; }
-  .control-stat-label { margin:0; color:#87888e; font-size:10px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
-  .control-stat-value { margin:11px 0 5px; font-size:25px; font-weight:850; line-height:1; }
-  .control-stat-note { margin:0; color:#66676d; font-size:11px; }
-  .control-progress { margin-bottom:18px; padding:17px 19px; border:1px solid #2b2b2f; border-radius:14px; background:rgba(28,28,31,.94); }
+  .control-card { border:1px solid #2b2b2f; border-radius:15px; background:rgba(28,28,31,.94); box-shadow:0 15px 42px rgba(0,0,0,.18); }
+  .control-summary-chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .control-summary-chip { display:flex; align-items:baseline; gap:6px; padding:6px 9px; border:1px solid #3b3033; border-radius:999px; background:rgba(34,25,28,.8); }
+  .control-summary-chip dt { color:#929298; font-size:9px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+  .control-summary-chip dd { margin:0; color:#f0f0f2; font-size:12px; font-weight:850; }
+  .control-details { margin-bottom:12px; overflow:hidden; border:1px solid #583039; border-radius:12px; background:rgba(27,27,30,.94); box-shadow:0 12px 32px rgba(0,0,0,.14); }
+  .control-details summary { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px 14px; cursor:pointer; list-style:none; font-size:13px; font-weight:850; }
+  .control-details summary::-webkit-details-marker { display:none; }
+  .control-details summary:focus-visible { outline:2px solid #d94b5b; outline-offset:-2px; }
+  .control-details-icon { color:#e45a69; font-size:16px; line-height:1; }
+  .control-details-chevron { margin-left:auto; color:#9a9ba1; font-size:16px; transition:transform .16s ease; }
+  .control-details[open] .control-details-chevron { transform:rotate(180deg); }
+  .control-details-body { padding:0 14px 14px; border-top:1px solid #3d2a2f; }
+  .control-details-body p { margin:13px 0 0; color:#b1b1b6; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.58; }
+  .control-progress { margin-bottom:12px; padding:14px 16px; border:1px solid #3a2d31; border-radius:13px; background:rgba(28,28,31,.94); box-shadow:0 12px 32px rgba(0,0,0,.14); }
+  .control-progress-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:0 0 13px; }
+  .control-progress-stat { min-width:0; padding:8px 9px; border-left:2px solid #626268; background:rgba(12,12,14,.34); }
+  .control-progress-stat dt { color:#87888e; font-size:9px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+  .control-progress-stat dd { margin:4px 0 0; color:#f4f4f5; font-size:19px; font-weight:900; line-height:1; }
+  .control-progress-stat-remaining,.control-progress-stat-pending { border-left-color:#c2923f; }
+  .control-progress-stat-remaining dd,.control-progress-stat-pending dd { color:#e9c77d; }
+  .control-progress-stat-paid { border-left-color:#4c9c66; }
+  .control-progress-stat-paid dd { color:#9be1b1; }
   .control-progress-head { display:flex; justify-content:space-between; gap:15px; margin-bottom:10px; font-size:12px; font-weight:750; }
   .control-progress-track { height:10px; overflow:hidden; border-radius:999px; background:#111113; }
   .control-progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#942532,#df4859); }
-  .control-live-sync { display:flex; align-items:center; justify-content:flex-end; gap:9px; min-height:28px; margin:-10px 0 8px; color:#77787e; font-size:11px; }
+  .control-live-sync { display:flex; align-items:center; justify-content:flex-end; gap:9px; min-height:24px; margin:-6px 0 8px; color:#77787e; font-size:11px; }
   .control-live-sync-dot { width:7px; height:7px; border-radius:50%; background:#55bf78; box-shadow:0 0 0 4px rgba(85,191,120,.1); }
   .control-live-sync-new { color:#a7e8ba; font-weight:850; }
   .control-live-sync-warning { justify-content:space-between; margin:0 0 18px; padding:11px 13px; border:1px solid #66562c; border-radius:10px; color:#e5cc82; background:rgba(105,82,20,.22); font-size:12px; }
@@ -169,9 +186,9 @@ const styles = `
   .game-danger-zone h3 { margin:0 0 7px; color:#ff929e; }
   .game-danger-zone p { color:#c29ba0; line-height:1.55; }
   .game-danger-zone summary { margin-bottom:14px; cursor:pointer; font-weight:850; }
-  @media (max-width:1000px) { .control-stats{grid-template-columns:repeat(3,minmax(0,1fr));}.control-grid{grid-template-columns:1fr;} }
-  @media (max-width:700px) { .control-page{padding:18px;}.control-header{align-items:flex-start;flex-direction:column;}.control-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.control-toolbar{flex-direction:column;}.control-public-link{grid-template-columns:1fr}.control-public-link code{white-space:normal;overflow-wrap:anywhere;} }
-  @media (max-width:460px) { .control-page{padding:13px;}.control-card{padding:18px;}.control-stats{grid-template-columns:1fr;}.control-claim-top{flex-direction:column;}.control-claim-comment{margin-left:0;} }
+  @media (max-width:1000px) { .control-progress-stats{grid-template-columns:repeat(3,minmax(0,1fr));}.control-grid{grid-template-columns:1fr;} }
+  @media (max-width:700px) { .control-page{padding:18px;}.control-header{align-items:flex-start;flex-direction:column;}.control-progress-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.control-toolbar{flex-direction:column;}.control-public-link{grid-template-columns:1fr}.control-public-link code{white-space:normal;overflow-wrap:anywhere;} }
+  @media (max-width:460px) { .control-page{padding:13px;}.control-card{padding:18px;}.control-progress-stats{grid-template-columns:1fr 1fr;}.control-claim-top{flex-direction:column;}.control-claim-comment{margin-left:0;} }
 `;
 
 type FilterValue = "ALL" | "PENDING" | "CONFIRMED" | "CANCELED";
@@ -229,6 +246,7 @@ export function GameControlCenter({
   const [newClaimIds, setNewClaimIds] = useState<Set<string>>(() => new Set());
   const [newClaimCount, setNewClaimCount] = useState(0);
   const [revalidationFailures, setRevalidationFailures] = useState(0);
+  const [gameDetailsOpen, setGameDetailsOpen] = useState(false);
   const revalidatorRef = useRef(revalidator);
   const revalidationInFlightRef = useRef(false);
   const trackedGameIdRef = useRef(game.id);
@@ -238,6 +256,12 @@ export function GameControlCenter({
   useEffect(() => {
     revalidatorRef.current = revalidator;
   }, [revalidator]);
+
+  useEffect(() => {
+    setGameDetailsOpen(
+      window.sessionStorage.getItem(GAME_DETAILS_SESSION_KEY) === "open",
+    );
+  }, []);
 
   const revalidateControlCenter = useCallback(async () => {
     if (
@@ -328,8 +352,6 @@ export function GameControlCenter({
     game.totalSpots > 0
       ? Math.min(Math.round((claimed / game.totalSpots) * 100), 100)
       : 0;
-  const confirmedRevenue = totals.confirmedQuantity * Number(game.pricePerSpot);
-
   useEffect(() => {
     if (
       nameFetcher.data?.intent === "edit-claim-name" &&
@@ -392,15 +414,8 @@ export function GameControlCenter({
           <header className="control-header">
             <div>
               <p className="control-eyebrow">Game control center</p>
-              <strong>{game.raffleCode}</strong>
+              <strong className="control-raffle-code">{game.raffleCode}</strong>
               <h1>{game.title}</h1>
-              <p className="control-description">
-                {game.description
-                  ? renderGameInstructionVariables(game.description, {
-                      secondChanceNumber: game.secondChanceOffset,
-                    })
-                  : "Manage claims, payments, availability, and public access."}
-              </p>
             </div>
             <span
               className={[
@@ -412,48 +427,85 @@ export function GameControlCenter({
             </span>
           </header>
 
-          <section className="control-stats">
-            <article className="control-stat">
-              <p className="control-stat-label">Total spots</p>
-              <p className="control-stat-value">{game.totalSpots}</p>
-              <p className="control-stat-note">
-                {formatCurrency(game.pricePerSpot)} each
-              </p>
-            </article>
-            <article className="control-stat">
-              <p className="control-stat-label">Claimed</p>
-              <p className="control-stat-value">{claimed}</p>
-              <p className="control-stat-note">Pending and paid</p>
-            </article>
-            <article className="control-stat">
-              <p className="control-stat-label">Remaining</p>
-              <p className="control-stat-value">{remaining}</p>
-              <p className="control-stat-note">Available spots</p>
-            </article>
-            <article className="control-stat">
-              <p className="control-stat-label">Pending</p>
-              <p className="control-stat-value">{totals.pendingQuantity}</p>
-              <p className="control-stat-note">{totals.pendingClaims} claims</p>
-            </article>
-            <article className="control-stat">
-              <p className="control-stat-label">Confirmed</p>
-              <p className="control-stat-value">{totals.confirmedQuantity}</p>
-              <p className="control-stat-note">
-                {formatCurrency(confirmedRevenue)} received
-              </p>
-            </article>
-            <article className="control-stat">
-              <p className="control-stat-label">Wheels</p>
-              <p className="control-stat-value">{game.wheelCount + 1}</p>
-              <p className="control-stat-note">
-                {game.wheelCount} name + 1 value
-              </p>
-            </article>
-          </section>
+          <dl className="control-summary-chips" aria-label="Game setup summary">
+            <div className="control-summary-chip">
+              <dt>Price per spot</dt>
+              <dd>{formatCurrency(game.pricePerSpot)}</dd>
+            </div>
+            <div className="control-summary-chip">
+              <dt>Total spots</dt>
+              <dd>{game.totalSpots}</dd>
+            </div>
+            <div className="control-summary-chip">
+              <dt>Number of winners</dt>
+              <dd>{game.wheelCount}</dd>
+            </div>
+            <div className="control-summary-chip">
+              <dt>Asylum Spin</dt>
+              <dd>Reward Chamber</dd>
+            </div>
+          </dl>
 
-          <section className="control-progress">
+          <details
+            className="control-details"
+            open={gameDetailsOpen}
+            onToggle={(event) => {
+              const open = event.currentTarget.open;
+              setGameDetailsOpen(open);
+              window.sessionStorage.setItem(
+                GAME_DETAILS_SESSION_KEY,
+                open ? "open" : "closed",
+              );
+            }}
+          >
+            <summary>
+              <span className="control-details-icon" aria-hidden="true">▤</span>
+              <span>Game Details &amp; Rules</span>
+              <span className="control-details-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="control-details-body">
+              <p>
+                {game.description
+                  ? renderGameInstructionVariables(game.description, {
+                      secondChanceNumber: game.secondChanceOffset,
+                    })
+                  : "No game details or rules have been provided."}
+              </p>
+            </div>
+          </details>
+
+          <section className="control-progress" aria-labelledby="live-progress-heading">
+            <div className="control-section-head">
+              <h2 id="live-progress-heading">Live raffle progress</h2>
+            </div>
+            <dl className="control-progress-stats">
+              <div className="control-progress-stat">
+                <dt>Spots claimed</dt>
+                <dd>{claimed}</dd>
+              </div>
+              <div className="control-progress-stat">
+                <dt>Total spots</dt>
+                <dd>{game.totalSpots}</dd>
+              </div>
+              <div className="control-progress-stat control-progress-stat-remaining">
+                <dt>Remaining spots</dt>
+                <dd>{remaining}</dd>
+              </div>
+              <div className="control-progress-stat control-progress-stat-paid">
+                <dt>Paid spots</dt>
+                <dd>{totals.confirmedQuantity}</dd>
+              </div>
+              <div className="control-progress-stat control-progress-stat-pending">
+                <dt>Pending payment</dt>
+                <dd>{totals.pendingQuantity}</dd>
+              </div>
+              <div className="control-progress-stat">
+                <dt>Percentage filled</dt>
+                <dd>{percentage}%</dd>
+              </div>
+            </dl>
             <div className="control-progress-head">
-              <span>Game progress</span>
+              <span>Claimed capacity</span>
               <span>
                 {claimed} / {game.totalSpots} · {percentage}%
               </span>
@@ -540,20 +592,6 @@ export function GameControlCenter({
               {copied ? "Copied" : "Copy Link"}
             </button>
           </section>
-
-          <GameReadinessPanel
-            gameStatus={game.status}
-            archived={Boolean(game.archivedAt)}
-            externalReport={
-              actionData?.readiness ??
-              fetcher.data?.readiness ??
-              data.readiness ??
-              undefined
-            }
-            csrfToken={csrfToken}
-            canManage={permissions.canManageGame}
-            canStart={permissions.canStartGame}
-          />
 
           {fetcher.data?.error ? (
             <div className="control-message control-message-error">
@@ -682,6 +720,20 @@ export function GameControlCenter({
                 {copied ? "Public link copied." : ""}
               </p>
             </section>
+
+            <GameReadinessPanel
+              gameStatus={game.status}
+              archived={Boolean(game.archivedAt)}
+              externalReport={
+                actionData?.readiness ??
+                fetcher.data?.readiness ??
+                data.readiness ??
+                undefined
+              }
+              csrfToken={csrfToken}
+              canManage={permissions.canManageGame}
+              canStart={permissions.canStartGame}
+            />
 
             <article className="control-card">
               <div className="control-section-head">
@@ -1053,6 +1105,13 @@ export function GameControlCenter({
               result={secondChance}
             />
           </div>
+          <GameAdministration
+            game={game}
+            csrfToken={csrfToken}
+            canDuplicate={permissions.canManageGame}
+            canArchive={permissions.canArchive}
+            canDelete={permissions.canDelete}
+          />
           {permissions.canExport ? (
             <section
               className="control-card control-workflow-section"
@@ -1108,13 +1167,6 @@ export function GameControlCenter({
                 </a>
               ) : null
             }
-          />
-          <GameAdministration
-            game={game}
-            csrfToken={csrfToken}
-            canDuplicate={permissions.canManageGame}
-            canArchive={permissions.canArchive}
-            canDelete={permissions.canDelete}
           />
         </div>
       </main>
